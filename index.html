@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1×1-Trainer</title>
+<style>
+:root{--tinte:#17212b;--grau:#6b7783;--rand:#d5dbe1;--flaeche:#f3f5f7;--akzent:#1f5f8b;--akzent-hell:#e6f0f7;--gruen:#1d7a50;--gruen-hell:#e4f4ec;--rot:#b3261e;--rot-hell:#fbe9e7;--anzeige:#10202c;--ziffer:#ffd166}
+*{box-sizing:border-box}
+html{font-size:clamp(17px,1.1vw + 12px,24px)}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--tinte);background:var(--flaeche);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+main{width:min(26rem,100%);padding:1rem 1rem 2rem}
+header{display:flex;align-items:baseline;gap:.8rem;margin:.3rem 0 .7rem}
+header h1{font-size:1.15rem;margin:0;flex:1}
+header span{color:var(--grau);font-size:.85rem;white-space:nowrap}
+#musik{font:inherit;font-size:.8rem;padding:.25rem .65rem;border:1.5px solid var(--rand);border-radius:999px;background:#fff;color:var(--grau);cursor:pointer;white-space:nowrap}
+#musik.an{background:var(--akzent);border-color:var(--akzent);color:#fff}
+.karte{background:#fff;border:1px solid var(--rand);border-radius:.9rem;padding:1.1rem 1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.karte h2{font-size:1.1rem;margin:0 0 .5rem}
+.karte p{margin:.4rem 0;line-height:1.45}
+.klein{color:var(--grau);font-size:.85rem}
+.knopf{font:inherit;font-weight:600;padding:.65rem 1.4rem;border:0;border-radius:.6rem;background:var(--akzent);color:#fff;cursor:pointer}
+.reihe{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.9rem;align-items:center}
+.leiste{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:.5rem;min-height:1.6rem}
+.leben{letter-spacing:.15em;color:var(--rot)}
+#zeit{height:.5rem;background:var(--rand);border-radius:999px;overflow:hidden;margin-bottom:.6rem}
+#zeit div{height:100%;width:100%;background:var(--akzent);transform-origin:left}
+#zeit.knapp div{background:var(--rot)}
+#anzeige{background:var(--anzeige);color:var(--ziffer);border-radius:.7rem;padding:1.1rem .8rem;text-align:center;font-size:2.5rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em;min-height:5rem;display:flex;align-items:center;justify-content:center;gap:.35em;border:3px solid var(--anzeige)}
+#anzeige .eingabe{display:inline-block;min-width:1.6em;border-bottom:.09em solid currentColor;text-align:center;min-height:1.25em}
+#anzeige.gut{border-color:#39c07f;color:#8df0b8}
+#anzeige.schlecht{border-color:#ff6b5e;color:#ffb3ab}
+#meldung{min-height:1.7rem;margin:.5rem 0 .2rem;text-align:center;font-weight:600}
+#meldung.gut{color:var(--gruen)}
+#meldung.schlecht{color:var(--rot)}
+#tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.4rem}
+#tasten button{font:inherit;font-size:1.4rem;font-weight:600;padding:.65rem 0;border:1px solid var(--rand);border-radius:.6rem;background:#fff;color:inherit;cursor:pointer;touch-action:manipulation}
+#tasten button:active{background:var(--akzent-hell)}
+#tasten button.ok{background:var(--akzent);color:#fff;border-color:var(--akzent)}
+#tasten button.weg{color:var(--grau)}
+#feld{display:block;width:100%;border-radius:.7rem;margin-top:.5rem;background:var(--anzeige);touch-action:manipulation;cursor:pointer}
+#steuer{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:.5rem;margin-top:.2rem}
+#steuer button{font:inherit;font-size:1.2rem;font-weight:600;padding:.6rem 0;border:1px solid var(--rand);border-radius:.6rem;background:#fff;color:inherit;cursor:pointer;touch-action:manipulation}
+#steuer button.ok{background:var(--akzent);color:#fff;border-color:var(--akzent)}
+#anzeige.schmal{min-height:3.4rem;padding:.5rem .8rem;font-size:2rem}
+.gross{font-size:2.6rem;font-weight:700;margin:.2rem 0}
+.rekord{display:inline-block;background:var(--gruen-hell);color:#0f4f33;border-radius:.5rem;padding:.25rem .6rem;font-weight:600}
+.knopf.zweit{background:#fff;color:var(--akzent);border:2px solid var(--akzent)}
+a.knopf{text-decoration:none;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .6rem}
+.chip{font:inherit;font-size:.9rem;padding:.35rem .75rem;border:1.5px solid var(--rand);border-radius:999px;background:#fff;color:inherit;cursor:pointer}
+.chips.eng .chip{min-width:2.4rem;padding:.35rem .5rem}
+.chip.an{background:var(--akzent);border-color:var(--akzent);color:#fff}
+hr{border:0;border-top:1px solid var(--rand);margin:.8rem 0}
+#name{font:inherit;padding:.5rem .7rem;border:2px solid var(--rand);border-radius:.6rem;width:11rem}
+ol.besten{margin:.3rem 0;padding-left:1.6rem;line-height:1.6}
+ol.besten li span{display:inline-block;min-width:9rem}
+ul.fehler{padding-left:1.2rem;line-height:1.5;margin:.3rem 0}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="titel"></h1><span id="stand"></span><button id="musik" aria-pressed="false" title="Musik und Töne ein- oder ausschalten">♪ Musik aus</button></header>
+  <div class="karte" id="karte"></div>
+</main>
+<script>
+// Einstellungen der exportierten Fassung; ohne Export: kleines 1×1, 10 Aufgaben, die Schüler wählen selbst
+// bereich: klein | mittel | gross | quadrat; modus: "10", "20" (Aufgaben) oder "z15" (Zeitmodus, Start 15 s); link: Formular für die gemeinsame Bestenliste
+const T = {"titel": "1×1-Trainer", "wahl": true, "bereich": "klein", "reihen": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "art": "mal", "modus": "10", "link": ""} || {titel: '1×1-Trainer', wahl: true, bereich: 'klein', reihen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], art: 'mal', modus: '10', link: ''};
+const MIT_SCORM = /*SCORM*/false;
+
+// ---- SCORM 1.2: Ergebnis an die Lernplattform melden (ohne Plattform passiert nichts)
+const scorm = (() => {
+  let api = null;
+  if (MIT_SCORM) {
+    try {
+      let w = window, n = 0;
+      while (w && !w.API && n++ < 12) w = w.parent && w.parent !== w ? w.parent : w.opener;
+      api = w && w.API ? w.API : null;
+    } catch (x) { api = null; }
+    if (api) { try { api.LMSInitialize(''); api.LMSSetValue('cmi.core.lesson_status', 'incomplete'); api.LMSCommit(''); } catch (x) { api = null; } }
+  }
+  return {
+    melde(prozent) {
+      if (!api) return;
+      try {
+        api.LMSSetValue('cmi.core.score.min', '0'); api.LMSSetValue('cmi.core.score.max', '100');
+        api.LMSSetValue('cmi.core.score.raw', String(Math.round(prozent)));
+        api.LMSSetValue('cmi.core.lesson_status', 'completed'); api.LMSCommit('');
+      } catch (x) {}
+    },
+    ende() { if (api) { try { api.LMSFinish(''); } catch (x) {} api = null; } }
+  };
+})();
+window.addEventListener('pagehide', () => scorm.ende());
+
+const $ = id => document.getElementById(id);
+const LEBEN = 3, VERSUCHE = 3, MIN = 2.5;
+const BEREICH = {klein: 'Kleines 1×1', mittel: 'Mittleres 1×1', gross: 'Großes 1×1', quadrat: 'Quadratzahlen'};
+const BEREICH_TEXT = {klein: '', mittel: '11 bis 20 mal 1 bis 10', gross: '11 bis 20 mal 11 bis 20', quadrat: '1² bis 20²'};
+const ART = {mal: 'mal', geteilt: 'geteilt', gemischt: 'mal und geteilt'};
+const MODUS = {'10': '10 Aufgaben', '20': '20 Aufgaben', '30': '30 Aufgaben', '50': '50 Aufgaben', z30: 'Zeit, Start 30 s', z15: 'Zeit, Start 15 s', z10: 'Zeit, Start 10 s', z6: 'Zeit, Start 6 s', spiel: 'Weltraum-Spiel'};
+const E = {bereich: T.bereich, reihen: [...T.reihen], art: T.art, modus: T.modus};      // die gerade gewählte Fassung
+const zeitmodus = () => E.modus[0] === 'z';
+const startzeit = () => Number(E.modus.slice(1));
+const anzahl = () => Number(E.modus);
+const reihenText = () => {                 // „2er-, 5er- und 10er-Reihe“ oder „Reihen von 1 bis 10“
+  const r = E.reihen;
+  if (r.length > 3 && r.every((x, i) => !i || x === r[i - 1] + 1)) return `Reihen von ${r[0]} bis ${r[r.length - 1]}`;
+  return r.length === 1 ? `${r[0]}er-Reihe` : r.slice(0, -1).map(x => x + 'er-').join(', ') + ` und ${r[r.length - 1]}er-Reihe`;
+};
+const fassung = () => `${BEREICH[E.bereich]}${E.bereich === 'klein' ? ` (${E.reihen.join(', ')})` : ''} · ${ART[E.art]} · ${MODUS[E.modus]}`;
+const schluessel = () => 'einmaleins|' + [E.bereich, E.bereich === 'klein' ? E.reihen.join(',') : '', E.art, E.modus].join('|');
+const mitPunkten = () => zeitmodus() || E.modus === 'spiel';
+const einheit = () => mitPunkten() ? ' Punkte' : ' richtig';
+// Bestenliste auf diesem Gerät, je Fassung: [[Name, Wert], …], beste zuerst
+const liste = () => { try { const l = JSON.parse(localStorage.getItem(schluessel())); return Array.isArray(l) ? l : []; } catch (x) { return []; } };
+const rekord = () => (liste()[0] || [0, 0])[1];
+function trageEin(name, wert) {
+  const l = liste(); l.push([name, wert]); l.sort((a, b) => b[1] - a[1]);
+  try { localStorage.setItem(schluessel(), JSON.stringify(l.slice(0, 10))); localStorage.setItem('einmaleins-name', name); } catch (x) {}
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const listeHtml = () => { const l = liste(); return l.length ? `<p class="klein" style="margin-top:.9rem">Bestenliste auf diesem Gerät</p><ol class="besten">${l.map(([n, w]) => `<li><span>${esc(n)}</span><b>${w}</b></li>`).join('')}</ol>` : ''; };
+
+// ---- Aufgaben: alle Paare der gewählten Fassung, gemischt; ist der Stapel leer, wird neu gemischt
+let stapel = [], letzte = '';
+function mische() {
+  const paare = [], von = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+  if (E.bereich === 'quadrat') for (const n of von(1, 20)) paare.push([n, n]);
+  else for (const r of E.bereich === 'klein' ? E.reihen : von(11, 20)) for (const k of E.bereich === 'gross' ? von(11, 20) : von(1, 10)) paare.push([k, r]);
+  const alle = [];
+  for (const [k, r] of paare) {
+    if (E.art !== 'geteilt') alle.push(Math.random() < .5 ? [k, '·', r, k * r] : [r, '·', k, k * r]);
+    if (E.art !== 'mal') alle.push([k * r, ':', r, k]);
+  }
+  for (let i = alle.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [alle[i], alle[j]] = [alle[j], alle[i]]; }
+  return alle;
+}
+function naechste() {
+  if (!stapel.length) stapel = mische();
+  let a = stapel.pop();
+  if (a.join() === letzte && stapel.length) { stapel.unshift(a); a = stapel.pop(); }
+  letzte = a.join();
+  return a;
+}
+
+// ---- Musik und Töne: im Browser erzeugt (Web Audio), nur wenn der Knopf „Musik“ an ist
+let ton = null, musikAn = false, takt = 0, musikUhr = 0;
+const hz = n => 220 * 2 ** (n / 12);       // Halbtöne über dem a
+function klang(n, dauer, art, laut, ab) {
+  if (!ton) return;
+  const t = ton.currentTime + (ab || 0), o = ton.createOscillator(), g = ton.createGain();
+  o.type = art; o.frequency.value = hz(n);
+  g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0008, t + dauer);
+  o.connect(g).connect(ton.destination); o.start(t); o.stop(t + dauer + .02);
+}
+const AKKORDE = [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], FOLGE = [0, 1, 2, 3, 2, 1, 2, 3];
+function musikSchritt() {
+  if (!musikAn) return;
+  const a = AKKORDE[Math.floor(takt / 8) % 4], k = FOLGE[takt % 8];
+  klang(k === 3 ? a[0] + 12 : a[k], .16, 'square', .035);
+  if (takt % 4 === 0) klang(a[0] - 12, .3, 'triangle', .09);
+  takt++;
+  // im Zeitmodus wird die Musik mit der Zeit je Aufgabe schneller
+  const tempo = S && S.spiel ? Math.max(95, 185 - 10 * S.level) : S && zeitmodus() ? Math.max(95, Math.min(190, 95 + S.frist * 9)) : 170;
+  musikUhr = setTimeout(musikSchritt, tempo);
+}
+function musik(an) {
+  musikAn = an; clearTimeout(musikUhr);
+  $('musik').classList.toggle('an', an); $('musik').setAttribute('aria-pressed', String(an)); $('musik').textContent = an ? '♪ Musik an' : '♪ Musik aus';
+  try { localStorage.setItem('einmaleins-musik', an ? '1' : ''); } catch (x) {}
+  if (!an) return;
+  try { ton = ton || new (window.AudioContext || window.webkitAudioContext)(); ton.resume(); } catch (x) { ton = null; return; }
+  musikSchritt();
+}
+const tonGut = () => { if (musikAn) { klang(12, .09, 'square', .06); klang(19, .14, 'square', .06, .08); } };
+const tonSchlecht = () => { if (musikAn) { klang(-9, .28, 'sawtooth', .07); klang(-14, .35, 'sawtooth', .07, .12); } };
+$('musik').onclick = () => { musik(!musikAn); $('musik').blur(); };
+// war die Musik beim letzten Mal an, startet sie beim ersten Klick oder Tastendruck (vorher erlaubt der Browser keinen Ton)
+try { if (localStorage.getItem('einmaleins-musik')) { const los = e => { removeEventListener('pointerdown', los, true); removeEventListener('keydown', los, true); if (!musikAn && !(e.target && e.target.id === 'musik')) musik(true); }; addEventListener('pointerdown', los, true); addEventListener('keydown', los, true); } } catch (x) {}
+
+// ---- Spielstand
+let S = null, uhr = 0, pause = 0;
+function start() {
+  if (E.modus === 'spiel') return spielStart();
+  stapel = [];
+  S = {nr: 0, richtig: 0, punkte: 0, leben: LEBEN, frist: startzeit() || 0, fehler: [], serie: 0, besteSerie: 0};
+  $('karte').innerHTML =
+    `<div class="leiste"><span id="links"></span><span id="rechts"></span></div>` +
+    (zeitmodus() ? '<div id="zeit"><div></div></div>' : '') +
+    `<div id="anzeige"></div><div id="meldung"></div>` +
+    `<div id="tasten">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-t="${n}">${n}</button>`).join('')}<button class="weg" data-t="weg" aria-label="löschen">⌫</button><button data-t="0">0</button><button class="ok" data-t="ok">OK</button></div>`;
+  $('tasten').onclick = e => { const t = e.target.closest('button'); if (t) taste(t.dataset.t); };
+  frage();
+}
+
+function frage() {
+  S.nr++; S.a = naechste(); S.eingabe = ''; S.versuch = 1; S.offen = true;
+  $('meldung').textContent = ''; $('meldung').className = '';
+  zeige();
+  if (zeitmodus()) {
+    S.ende = performance.now() + S.frist * 1000;
+    cancelAnimationFrame(uhr);
+    const tick = () => {
+      if (!S.offen) return;
+      const rest = Math.max(0, S.ende - performance.now()) / (S.frist * 1000);
+      const z = $('zeit'); z.firstElementChild.style.transform = `scaleX(${rest})`; z.classList.toggle('knapp', rest < .3);
+      if (rest <= 0) return falsch('Zeit abgelaufen');
+      uhr = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+}
+
+function zeige(klasse) {
+  const [x, op, y, e] = S.a;
+  $('anzeige').className = klasse || '';
+  $('anzeige').innerHTML = `<span>${x} ${op} ${y} =</span><span class="eingabe">${klasse === 'schlecht' && !S.offen ? e : S.eingabe}</span>`;
+  $('stand').textContent = zeitmodus() ? `Aufgabe ${S.nr}` : `Aufgabe ${S.nr} von ${anzahl()}`;
+  $('links').innerHTML = zeitmodus() ? `<span class="leben" aria-label="${S.leben} Leben">${'●'.repeat(S.leben)}${'○'.repeat(LEBEN - S.leben)}</span>` : `${S.richtig} richtig`;
+  $('rechts').textContent = zeitmodus() ? `${S.punkte} Punkte` : '';
+}
+
+function taste(t) {
+  if (!S || !S.offen) return;
+  if (t === 'weg') S.eingabe = S.eingabe.slice(0, -1);
+  else if (t === 'ok') { if (S.eingabe) pruefe(); return; }
+  else if (S.eingabe.length < 3) S.eingabe += t;
+  zeige();
+}
+
+function pruefe() {
+  const e = S.a[3];
+  if (Number(S.eingabe) === e) {
+    S.offen = false;
+    if (S.versuch === 1) { S.richtig++; S.serie++; S.besteSerie = Math.max(S.besteSerie, S.serie); }
+    if (zeitmodus()) {
+      const rest = Math.max(0, S.ende - performance.now()) / (S.frist * 1000);
+      S.punkte += 10 + Math.round(10 * rest);
+      S.frist = Math.max(MIN, S.frist * .92);          // richtig: die nächste Aufgabe hat weniger Zeit
+    }
+    zeige('gut'); tonGut();
+    $('meldung').textContent = ['Richtig!', 'Stimmt!', 'Genau!', 'Super!'][Math.floor(Math.random() * 4)]; $('meldung').className = 'gut';
+    pause = setTimeout(weiter, 550);
+  } else if (!zeitmodus() && S.versuch < VERSUCHE) {          // ohne Zeit: bis zu drei Versuche, dann die Lösung
+    if (S.versuch === 1) { S.serie = 0; S.fehler.push(S.a); }
+    S.versuch++; S.eingabe = '';
+    zeige('schlecht'); tonSchlecht();
+    $('meldung').textContent = `Noch nicht. Versuch ${S.versuch} von ${VERSUCHE}`; $('meldung').className = 'schlecht';
+  } else falsch('Falsch');
+}
+
+function falsch(grund) {
+  S.offen = false; S.serie = 0;
+  if (zeitmodus() || S.versuch === 1) S.fehler.push(S.a);
+  if (zeitmodus()) { S.leben--; S.frist = Math.min(startzeit(), S.frist * 1.15); }
+  zeige('schlecht'); tonSchlecht();
+  $('meldung').textContent = `${grund} – richtig ist ${S.a[3]}`; $('meldung').className = 'schlecht';
+  pause = setTimeout(weiter, 1600);
+}
+
+function weiter() {
+  if (zeitmodus() ? S.leben <= 0 : S.nr >= anzahl()) return auswertung();
+  frage();
+}
+
+// ---- Weltraum-Spiel: die Aufgabe steht oben, vier Antworten fallen in vier Bahnen, das Raumschiff schießt die richtige ab
+const G = {W: 360, H: 400, BAHNEN: 4};
+const bahnX = b => G.W / G.BAHNEN * (b + .5);
+function spielStart() {
+  stapel = [];
+  S = {spiel: true, nr: 0, richtig: 0, punkte: 0, leben: LEBEN, fehler: [], serie: 0, besteSerie: 0, level: 1, treffer: 0};
+  $('karte').innerHTML = `<div class="leiste"><span id="links"></span><span id="rechts"></span></div><div id="anzeige" class="schmal"></div>` +
+    `<canvas id="feld" aria-label="Spielfeld"></canvas><div id="meldung"></div>` +
+    `<div id="steuer"><button data-s="l" aria-label="nach links">◀</button><button class="ok" data-s="f">Feuer</button><button data-s="r" aria-label="nach rechts">▶</button></div>`;
+  const c = $('feld'), dpr = Math.min(3, window.devicePixelRatio || 1);
+  c.width = G.W * dpr; c.height = G.H * dpr; c.style.aspectRatio = `${G.W} / ${G.H}`;
+  G.c = c.getContext('2d'); G.c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  Object.assign(G, {bahn: 1, x: bahnX(1), steine: [], schuss: null, funken: [], ruhe: 0, banner: '', bannerBis: 0, zuletzt: 0, aus: false,
+    sterne: Array.from({length: 40}, () => [Math.random() * G.W, Math.random() * G.H, .4 + Math.random() * 1.6])});
+  c.onpointerdown = e => { const r = c.getBoundingClientRect(); bahn(Math.floor((e.clientX - r.left) / r.width * G.BAHNEN)); schiesse(); };
+  $('steuer').onclick = e => { const t = e.target.closest('button'); if (!t) return; t.dataset.s === 'f' ? schiesse() : bahn(G.bahn + (t.dataset.s === 'l' ? -1 : 1)); };
+  welle();
+  requestAnimationFrame(spielTick);
+}
+function bahn(b) { if (S && S.spiel) G.bahn = Math.max(0, Math.min(G.BAHNEN - 1, b)); }
+function schiesse() {
+  if (!S || !S.spiel || G.aus || G.schuss || performance.now() < G.ruhe) return;
+  G.schuss = {bahn: G.bahn, y: G.H - 62};
+  if (musikAn) klang(26, .05, 'square', .04);
+}
+function welle() {
+  if (!S || !S.spiel) return;
+  S.nr++; S.a = naechste(); G.fehlWelle = false; G.schuss = null;
+  const [x, op, y, e] = S.a, falsch = new Set();
+  for (const k of [e + y, e - y, e + x, e - x, e + 1, e - 1, e + 2, e - 2, e + 10, e - 10].sort(() => Math.random() - .5)) if (k > 0 && k !== e && falsch.size < G.BAHNEN - 1) falsch.add(k);
+  for (let k = e + 3; falsch.size < G.BAHNEN - 1; k++) falsch.add(k);
+  const werte = [e, ...falsch].sort(() => Math.random() - .5);
+  G.steine = werte.map((wert, b) => ({bahn: b, wert, y: -26 - Math.random() * 34, dreh: Math.random() * 6}));
+  $('anzeige').innerHTML = `<span>${x} ${op} ${y} = ?</span>`;
+  $('meldung').textContent = ''; $('meldung').className = '';
+  spielLeiste();
+}
+function spielLeiste() {
+  $('stand').textContent = `Level ${S.level}`;
+  $('links').innerHTML = `<span class="leben" aria-label="${S.leben} Leben">${'●'.repeat(Math.max(0, S.leben))}${'○'.repeat(LEBEN - Math.max(0, S.leben))}</span>`;
+  $('rechts').textContent = `${S.punkte} Punkte`;
+}
+function spielFehler(text) {
+  S.leben--; S.serie = 0;
+  if (!G.fehlWelle) { G.fehlWelle = true; S.fehler.push(S.a); }
+  tonSchlecht(); $('meldung').textContent = text; $('meldung').className = 'schlecht';
+  spielLeiste();
+  if (S.leben <= 0) { G.aus = true; G.steine = []; pause = setTimeout(auswertung, 1300); return true; }
+  return false;
+}
+function spielTreffer(st) {
+  G.schuss = null; G.steine = G.steine.filter(x => x !== st);
+  for (let i = 0; i < 14; i++) G.funken.push({x: bahnX(st.bahn), y: st.y, vx: (Math.random() - .5) * 180, vy: (Math.random() - .5) * 180, t: .5, gut: st.wert === S.a[3]});
+  if (st.wert !== S.a[3]) { spielFehler('Falsche Antwort getroffen'); return; }
+  if (!G.fehlWelle) { S.richtig++; S.serie++; S.besteSerie = Math.max(S.besteSerie, S.serie); }
+  S.treffer++; S.punkte += 10 * S.level + Math.round(10 * (1 - Math.max(0, st.y) / G.H));
+  tonGut(); G.steine = []; G.ruhe = performance.now() + 450;
+  if (S.treffer % 6 === 0) { S.level++; G.banner = `Level ${S.level}`; G.bannerBis = performance.now() + 1100; G.ruhe = G.bannerBis; }
+  spielLeiste();
+  pause = setTimeout(welle, G.ruhe - performance.now());
+}
+function spielTick(t) {
+  if (!S || !S.spiel || !$('feld')) return;
+  const dt = Math.min(.05, (t - (G.zuletzt || t)) / 1000), c = G.c, ziel = S.a[3]; G.zuletzt = t;
+  const tempo = Math.min(150, 26 + 9 * (S.level - 1));
+  for (const st of G.sterne) { st[1] += st[2] * (14 + 3 * S.level) * dt; if (st[1] > G.H) { st[1] = 0; st[0] = Math.random() * G.W; } }
+  G.x += (bahnX(G.bahn) - G.x) * Math.min(1, dt * 16);
+  if (!G.aus && t >= G.ruhe) {
+    for (const st of G.steine) { st.y += tempo * dt; st.dreh += dt; }
+    const unten = G.steine.find(st => st.wert === ziel && st.y >= G.H - 74);
+    if (unten) {                                   // die richtige Antwort ist durchgekommen
+      G.steine = []; G.schuss = null; G.ruhe = t + 1300;
+      if (!spielFehler(`Zu spät – richtig ist ${ziel}`)) pause = setTimeout(welle, 1300);
+    }
+    G.steine = G.steine.filter(st => st.y < G.H - 70);
+  }
+  if (G.schuss) {
+    G.schuss.y -= 560 * dt;
+    const st = G.steine.find(x => x.bahn === G.schuss.bahn && G.schuss.y <= x.y + 20);
+    if (st) spielTreffer(st); else if (G.schuss.y < -10) G.schuss = null;
+  }
+  for (const f of G.funken) { f.x += f.vx * dt; f.y += f.vy * dt; f.t -= dt; }
+  G.funken = G.funken.filter(f => f.t > 0);
+  // ---- zeichnen
+  c.fillStyle = '#10202c'; c.fillRect(0, 0, G.W, G.H);
+  c.fillStyle = '#9fb6c8'; for (const st of G.sterne) c.fillRect(st[0], st[1], st[2], st[2]);
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1;
+  for (let b = 1; b < G.BAHNEN; b++) { c.beginPath(); c.moveTo(G.W / G.BAHNEN * b, 0); c.lineTo(G.W / G.BAHNEN * b, G.H); c.stroke(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 20px "Segoe UI", system-ui, Arial, sans-serif';
+  for (const st of G.steine) {
+    const x = bahnX(st.bahn);
+    c.fillStyle = '#5b6f80'; c.beginPath();
+    for (let i = 0; i < 9; i++) { const w = st.dreh * .6 + i * Math.PI * 2 / 9, r = 27 + (i % 2 ? 4 : -2); c.lineTo(x + Math.cos(w) * r, st.y + Math.sin(w) * r); }
+    c.closePath(); c.fill(); c.strokeStyle = '#8fa3b3'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(String(st.wert), x, st.y + 1);
+  }
+  if (G.schuss) { c.fillStyle = '#ffd166'; c.fillRect(bahnX(G.schuss.bahn) - 2, G.schuss.y - 12, 4, 16); }
+  for (const f of G.funken) { c.globalAlpha = Math.max(0, f.t * 2); c.fillStyle = f.gut ? '#8df0b8' : '#ff8a7e'; c.fillRect(f.x, f.y, 3, 3); }
+  c.globalAlpha = 1;
+  const y = G.H - 40;                                // Raumschiff
+  c.fillStyle = '#ff8a3d'; c.beginPath(); c.moveTo(G.x - 6, y + 16); c.lineTo(G.x, y + 24 + Math.random() * 8); c.lineTo(G.x + 6, y + 16); c.fill();
+  c.fillStyle = '#e6f0f7'; c.beginPath(); c.moveTo(G.x, y - 22); c.lineTo(G.x + 11, y + 16); c.lineTo(G.x - 11, y + 16); c.closePath(); c.fill();
+  c.fillStyle = '#1f5f8b'; c.beginPath(); c.moveTo(G.x - 11, y + 4); c.lineTo(G.x - 24, y + 18); c.lineTo(G.x - 11, y + 16); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(G.x + 11, y + 4); c.lineTo(G.x + 24, y + 18); c.lineTo(G.x + 11, y + 16); c.closePath(); c.fill();
+  c.fillStyle = '#ffd166'; c.beginPath(); c.arc(G.x, y - 4, 4, 0, 7); c.fill();
+  if (t < G.bannerBis) { c.fillStyle = '#ffd166'; c.font = '700 40px "Segoe UI", system-ui, Arial, sans-serif'; c.fillText(G.banner, G.W / 2, G.H / 2 - 30); }
+  requestAnimationFrame(spielTick);
+}
+
+function auswertung() {
+  cancelAnimationFrame(uhr);
+  const wert = mitPunkten() ? S.punkte : S.richtig, alt = rekord(), neu = wert > alt;
+  const gestellt = mitPunkten() ? S.nr : anzahl();
+  scorm.melde(gestellt ? S.richtig / gestellt * 100 : 0);
+  const fehler = [...new Map(S.fehler.map(a => [a.join(), a])).values()];
+  let name = ''; try { name = localStorage.getItem('einmaleins-name') || ''; } catch (x) {}
+  $('stand').textContent = 'Ergebnis';
+  $('karte').innerHTML = `<h2>Dein Ergebnis</h2>` +
+    `<p class="gross">${mitPunkten() ? `${S.punkte} Punkte` : `${S.richtig} von ${anzahl()}`}</p>` +
+    `<p>${mitPunkten() ? `${S.richtig} von ${S.nr} Aufgaben richtig · ` : ''}${S.spiel ? `Level ${S.level} · ` : ''}längste Serie: ${S.besteSerie}</p>` +
+    `<p>${neu && wert ? '<span class="rekord">Neuer Highscore auf diesem Gerät!</span>' : alt ? `Highscore: ${alt}${einheit()}` : ''}</p>` +
+    (wert ? `<div class="reihe" id="eintrag"><input type="text" id="name" maxlength="20" placeholder="Dein Name" value="${esc(name)}" autocomplete="off"><button class="knopf zweit" id="eintragen">In die Bestenliste</button></div>` : '') +
+    `<div id="besten">${listeHtml()}</div>` +
+    (fehler.length ? `<p class="klein" style="margin-top:.8rem">Diese Aufgaben übst du noch einmal:</p><ul class="fehler">${fehler.map(a => `<li>${a[0]} ${a[1]} ${a[2]} = ${a[3]}</li>`).join('')}</ul>` : '<p>Kein einziger Fehler – super!</p>') +
+    `<div class="reihe"><button class="knopf" id="los">Noch einmal</button>${T.wahl ? '<button class="knopf zweit" id="zurueck">Andere Aufgaben</button>' : ''}</div>`;
+  $('los').onclick = start;
+  if ($('zurueck')) $('zurueck').onclick = startseite;
+  if ($('eintragen')) $('eintragen').onclick = () => {
+    const n = $('name').value.trim();
+    if (!n) { $('name').focus(); return; }
+    trageEin(n, wert);
+    // gemeinsame Bestenliste: vorausgefülltes Formular der Lehrkraft, die Platzhalter werden ersetzt
+    const ziel = T.link ? T.link.replace(/PUNKTE|99999/g, String(wert)).replace(/FASSUNG/g, encodeURIComponent(fassung())).replace(/NAME/g, encodeURIComponent(n)) : '';
+    $('eintrag').innerHTML = ziel ? `<a class="knopf" href="${esc(ziel)}" target="_blank" rel="noopener">Ergebnis an die Klasse senden</a><span class="klein">Es öffnet sich ein Formular. Dort „Absenden“ drücken.</span>` : '<span class="rekord">Eingetragen</span>';
+    $('besten').innerHTML = listeHtml();
+  };
+  S = null;
+}
+
+function startseite() {
+  S = null; clearTimeout(pause); cancelAnimationFrame(uhr);
+  $('titel').textContent = T.titel; document.title = T.titel;
+  $('stand').textContent = '';
+  const chips = (gruppe, werte, aktiv) => Object.entries(werte).map(([k, t]) => `<button class="chip${aktiv(k) ? ' an' : ''}" data-g="${gruppe}" data-k="${k}">${t}</button>`).join('');
+  const zeit = zeitmodus();
+  const regeln = E.modus === 'spiel'
+    ? `<p>Oben steht die Aufgabe. Vier Antworten fallen herunter.</p><p>Steuere dein Raumschiff unter die richtige Antwort und schieße sie ab. Mit jedem Level fallen die Antworten schneller.</p><p>Du hast ${LEBEN} Leben. Ein falscher Treffer kostet ein Leben. Kommt die richtige Antwort unten an, kostet das auch ein Leben.</p><p class="klein">Tippe auf eine Bahn oder nimm die Pfeiltasten und die Leertaste.</p>`
+    : zeit
+    ? `<p>Du rechnest gegen die Zeit. Zuerst hast du ${startzeit()} Sekunden je Aufgabe.</p><p>Jede richtige Antwort macht die Zeit kürzer. Schnelle Antworten geben mehr Punkte.</p><p>Du hast ${LEBEN} Leben. Ein Fehler oder abgelaufene Zeit kostet ein Leben.</p>`
+    : `<p>Du rechnest ${anzahl()} Aufgaben. Für jede Aufgabe hast du ${VERSUCHE} Versuche.</p><p>Es zählt, was du beim ersten Versuch richtig hast.</p>`;
+  const was = E.bereich === 'klein' ? reihenText() : BEREICH_TEXT[E.bereich];
+  $('karte').innerHTML = (T.wahl
+    ? `<h2>Was möchtest du üben?</h2>` +
+      `<div class="chips">${chips('bereich', BEREICH, k => k === E.bereich)}</div>` +
+      (E.bereich === 'klein' ? `<p class="klein">Reihen</p><div class="chips eng">${chips('reihe', Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(r => [r, r])), k => E.reihen.includes(Number(k)))}<button class="chip" data-g="alle">alle</button></div>` : `<p class="klein">${was}</p>`) +
+      `<p class="klein">Rechenart</p><div class="chips">${chips('art', ART, k => k === E.art)}</div>` +
+      `<p class="klein">Modus</p><div class="chips">${chips('modus', MODUS, k => k === E.modus)}</div><hr>`
+    : `<h2>${BEREICH[E.bereich]}: ${was}</h2><p class="klein">${ART[E.art]} · ${MODUS[E.modus]}</p>`) +
+    regeln +
+    (E.modus === 'spiel' ? '' : `<p class="klein">Tippe das Ergebnis ein und drücke OK oder die Eingabetaste.</p>`) +
+    `<div class="reihe"><button class="knopf" id="los">Start</button>${rekord() ? `<span class="rekord">Highscore: ${rekord()}${einheit()}</span>` : ''}</div>` + listeHtml();
+  $('los').onclick = start;
+  $('karte').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const {g, k} = c.dataset;
+    if (g === 'reihe') { const r = Number(k); E.reihen = E.reihen.includes(r) ? (E.reihen.length > 1 ? E.reihen.filter(x => x !== r) : E.reihen) : [...E.reihen, r].sort((a, b) => a - b); }
+    else if (g === 'alle') E.reihen = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    else E[g] = k;
+    startseite();
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (!S || e.target.tagName === 'INPUT') return;
+  if (S.spiel) {
+    if (e.key === 'ArrowLeft') bahn(G.bahn - 1); else if (e.key === 'ArrowRight') bahn(G.bahn + 1); else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') schiesse(); else return;
+    e.preventDefault(); return;
+  }
+  if (/^\d$/.test(e.key)) taste(e.key);
+  else if (e.key === 'Backspace') { taste('weg'); e.preventDefault(); }
+  else if (e.key === 'Enter') { taste('ok'); e.preventDefault(); }
+});
+startseite();
+</script>
+</body>
+</html>
