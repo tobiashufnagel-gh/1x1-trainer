@@ -22,11 +22,30 @@ header span{color:var(--grau);font-size:.85rem;white-space:nowrap}
 .knopf{font:inherit;font-weight:600;padding:.65rem 1.4rem;border:0;border-radius:.6rem;background:var(--akzent);color:#fff;cursor:pointer}
 .reihe{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.9rem;align-items:center}
 .leiste{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:.5rem;min-height:1.6rem}
-.leben{letter-spacing:.15em;color:var(--rot)}
+.leben{display:inline-flex;gap:.15rem;align-items:center;background:var(--rot-hell);border-radius:999px;padding:.15rem .6rem;font-size:1.45rem;line-height:1}
+.leben i{font-style:normal;color:var(--rot);display:inline-block}
+.leben i.aus{color:#d9c3c0}
+.leben i.neu{animation:herzweg .8s ease-out}
+@keyframes herzweg{0%{color:var(--rot);transform:scale(2)}60%{color:var(--rot);transform:scale(.7)}100%{color:#d9c3c0;transform:scale(1)}}
+.level{display:inline-block;background:var(--akzent);color:#fff;border-radius:999px;padding:.2rem .75rem;font-size:.95rem;white-space:nowrap}
+.level.neu{animation:huepf .45s 2;background:var(--gruen)}
+.rechnung{flex:1;display:flex;align-items:center;justify-content:center;gap:.35em;min-width:0}
+.kopf{flex:none;width:1.45em;height:1.45em;display:block}
+.kopf svg{display:block;width:100%;height:100%;overflow:visible}
+.kopf.froh,.kopf.lach,.kopf.zwinker{animation:huepf .5s}
+.kopf.jubel{animation:huepf .4s 3}
+.kopf.traurig,.kopf.schwindel{animation:schuettel .6s}
+.kopf.schreck{animation:schreck .5s}
+.kopf.gruebel{animation:neig .6s forwards}
+@keyframes huepf{0%,100%{transform:translateY(0)}40%{transform:translateY(-24%)}}
+@keyframes schuettel{0%,100%{transform:rotate(0)}20%{transform:rotate(-13deg)}45%{transform:rotate(11deg)}70%{transform:rotate(-7deg)}}
+@keyframes schreck{0%{transform:scale(1)}30%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes neig{to{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.kopf,.leben i.neu,.level.neu{animation:none}}
 #zeit{height:.5rem;background:var(--rand);border-radius:999px;overflow:hidden;margin-bottom:.6rem}
 #zeit div{height:100%;width:100%;background:var(--akzent);transform-origin:left}
 #zeit.knapp div{background:var(--rot)}
-#anzeige{background:var(--anzeige);color:var(--ziffer);border-radius:.7rem;padding:1.1rem .8rem;text-align:center;font-size:2.5rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em;min-height:5rem;display:flex;align-items:center;justify-content:center;gap:.35em;border:3px solid var(--anzeige)}
+#anzeige{background:var(--anzeige);color:var(--ziffer);border-radius:.7rem;padding:1.1rem .8rem;text-align:center;font-size:clamp(1.7rem,8.5vw,2.5rem);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em;min-height:5rem;display:flex;align-items:center;justify-content:center;gap:.35em;border:3px solid var(--anzeige)}
 #anzeige .eingabe{display:inline-block;min-width:1.6em;border-bottom:.09em solid currentColor;text-align:center;min-height:1.25em}
 #anzeige.gut{border-color:#39c07f;color:#8df0b8}
 #anzeige.schlecht{border-color:#ff6b5e;color:#ffb3ab}
@@ -42,7 +61,7 @@ header span{color:var(--grau);font-size:.85rem;white-space:nowrap}
 #steuer{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:.5rem;margin-top:.2rem}
 #steuer button{font:inherit;font-size:1.2rem;font-weight:600;padding:.6rem 0;border:1px solid var(--rand);border-radius:.6rem;background:#fff;color:inherit;cursor:pointer;touch-action:manipulation}
 #steuer button.ok{background:var(--akzent);color:#fff;border-color:var(--akzent)}
-#anzeige.schmal{min-height:3.4rem;padding:.5rem .8rem;font-size:2rem}
+#anzeige.schmal{min-height:3.4rem;padding:.5rem .8rem;font-size:clamp(1.5rem,7.5vw,2rem)}
 .gross{font-size:2.6rem;font-weight:700;margin:.2rem 0}
 .rekord{display:inline-block;background:var(--gruen-hell);color:#0f4f33;border-radius:.5rem;padding:.25rem .6rem;font-weight:600}
 .knopf.zweit{background:#fff;color:var(--akzent);border:2px solid var(--akzent)}
@@ -99,7 +118,7 @@ const LEBEN = 3, VERSUCHE = 3, MIN = 2.5;
 const BEREICH = {klein: 'Kleines 1×1', mittel: 'Mittleres 1×1', gross: 'Großes 1×1', quadrat: 'Quadratzahlen'};
 const BEREICH_TEXT = {klein: '', mittel: '11 bis 20 mal 1 bis 10', gross: '11 bis 20 mal 11 bis 20', quadrat: '1² bis 20²'};
 const ART = {mal: 'mal', geteilt: 'geteilt', gemischt: 'mal und geteilt'};
-const MODUS = {'10': '10 Aufgaben', '20': '20 Aufgaben', '30': '30 Aufgaben', '50': '50 Aufgaben', z30: 'Zeit, Start 30 s', z15: 'Zeit, Start 15 s', z10: 'Zeit, Start 10 s', z6: 'Zeit, Start 6 s', spiel: 'Weltraum-Spiel'};
+const MODUS = {'10': '10 Aufgaben', '20': '20 Aufgaben', '30': '30 Aufgaben', '50': '50 Aufgaben', z30: 'Zeit, Start 30 s', z15: 'Zeit, Start 15 s', z10: 'Zeit, Start 10 s', z6: 'Zeit, Start 6 s', spiel: 'Weltraum-Spiel', santa: 'Weihnachts-Spiel'};
 const E = {bereich: T.bereich, reihen: [...T.reihen], art: T.art, modus: T.modus};      // die gerade gewählte Fassung
 const zeitmodus = () => E.modus[0] === 'z';
 const startzeit = () => Number(E.modus.slice(1));
@@ -111,7 +130,8 @@ const reihenText = () => {                 // „2er-, 5er- und 10er-Reihe“ od
 };
 const fassung = () => `${BEREICH[E.bereich]}${E.bereich === 'klein' ? ` (${E.reihen.join(', ')})` : ''} · ${ART[E.art]} · ${MODUS[E.modus]}`;
 const schluessel = () => 'einmaleins|' + [E.bereich, E.bereich === 'klein' ? E.reihen.join(',') : '', E.art, E.modus].join('|');
-const mitPunkten = () => zeitmodus() || E.modus === 'spiel';
+const istSpiel = () => E.modus === 'spiel' || E.modus === 'santa';
+const mitPunkten = () => zeitmodus() || istSpiel();
 const einheit = () => mitPunkten() ? ' Punkte' : ' richtig';
 // Bestenliste auf diesem Gerät, je Fassung: [[Name, Wert], …], beste zuerst
 const liste = () => { try { const l = JSON.parse(localStorage.getItem(schluessel())); return Array.isArray(l) ? l : []; } catch (x) { return []; } };
@@ -156,8 +176,19 @@ function klang(n, dauer, art, laut, ab) {
   o.connect(g).connect(ton.destination); o.start(t); o.stop(t + dauer + .02);
 }
 const AKKORDE = [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], FOLGE = [0, 1, 2, 3, 2, 1, 2, 3];
+const JINGLE = [7, 0, 7, 0, 7, 0, 0, 0, 7, 0, 7, 0, 7, 0, 0, 0, 7, 0, 10, 0, 3, 0, 0, 5, 7, 0, 0, 0, 0, 0, 0, 0,
+  8, 0, 8, 0, 8, 0, 0, 8, 8, 0, 7, 0, 7, 0, 7, 7, 7, 0, 5, 0, 5, 0, 7, 0, 5, 0, 0, 0, 10, 0, 0, 0], JBASS = [-9, -9, -9, -9, -4, -9, -7, -2];
 function musikSchritt() {
   if (!musikAn) return;
+  if (S && S.santa) {                        // Weihnachts-Spiel: „Jingle Bells“ (gemeinfrei) mit Schellen
+    const n = JINGLE[takt % 64];
+    if (n) klang(n + 12, .24, 'triangle', .075);
+    if (takt % 4 === 0) klang(JBASS[Math.floor(takt / 8) % 8], .32, 'triangle', .08);
+    if (takt % 2 === 0) klang(43, .03, 'square', .01);
+    takt++;
+    musikUhr = setTimeout(musikSchritt, Math.max(125, 205 - 8 * S.level));
+    return;
+  }
   const a = AKKORDE[Math.floor(takt / 8) % 4], k = FOLGE[takt % 8];
   klang(k === 3 ? a[0] + 12 : a[k], .16, 'square', .035);
   if (takt % 4 === 0) klang(a[0] - 12, .3, 'triangle', .09);
@@ -174,20 +205,57 @@ function musik(an) {
   try { ton = ton || new (window.AudioContext || window.webkitAudioContext)(); ton.resume(); } catch (x) { ton = null; return; }
   musikSchritt();
 }
-const tonGut = () => { if (musikAn) { klang(12, .09, 'square', .06); klang(19, .14, 'square', .06, .08); } };
-const tonSchlecht = () => { if (musikAn) { klang(-9, .28, 'sawtooth', .07); klang(-14, .35, 'sawtooth', .07, .12); } };
+const tonGut = () => { mimik(S && S.serie && S.serie % 5 === 0 ? 'jubel' : wuerfle(['froh', 'lach', 'zwinker']), 1000); if (musikAn) { klang(12, .09, 'square', .06); klang(19, .14, 'square', .06, .08); } };
+const tonSchlecht = () => { mimik(wuerfle(['traurig', 'schwindel']), 1600); if (musikAn) { klang(-9, .28, 'sawtooth', .07); klang(-14, .35, 'sawtooth', .07, .12); } };
 $('musik').onclick = () => { musik(!musikAn); $('musik').blur(); };
 // war die Musik beim letzten Mal an, startet sie beim ersten Klick oder Tastendruck (vorher erlaubt der Browser keinen Ton)
 try { if (localStorage.getItem('einmaleins-musik')) { const los = e => { removeEventListener('pointerdown', los, true); removeEventListener('keydown', los, true); if (!musikAn && !(e.target && e.target.id === 'musik')) musik(true); }; addEventListener('pointerdown', los, true); addEventListener('keydown', los, true); } } catch (x) {}
+
+// ---- Die Eule neben der Aufgabe: zeigt mit ihrem Gesicht, ob die Antwort stimmt
+// a: linkes und rechtes Auge (o offen, bogen lachend zu, x, stern, gross), p: Blickrichtung, b: Brauen, s: Schnabel offen, f: Flügel (0 unten bis 2 oben), t: Träne
+const MIMIK = {
+  normal: {a: ['o', 'o'], p: [-1.6, .6]}, froh: {a: ['bogen', 'bogen'], f: 1}, lach: {a: ['bogen', 'bogen'], s: 1, f: 1}, zwinker: {a: ['o', 'bogen'], p: [0, 0], s: 1, f: 1},
+  jubel: {a: ['stern', 'stern'], s: 1, f: 2}, traurig: {a: ['o', 'o'], p: [0, 3], b: 'traurig', t: 1}, schwindel: {a: ['x', 'x'], s: 1},
+  schreck: {a: ['gross', 'gross'], p: [0, 0], s: 1, f: 1}, gruebel: {a: ['o', 'o'], p: [2.2, -2.6], b: 'schief'}};
+function eule(st) {
+  const m = MIMIK[st] || MIMIK.normal, [px, py] = m.p || [0, 0], dunkel = '#3a2a1a', grad = [14, 62, 128][m.f || 0];
+  const auge = (x, art) => art === 'bogen' ? `<path d="M${x - 6} 34q6-9 12 0" fill="none" stroke="${dunkel}" stroke-width="2.6" stroke-linecap="round"/>`
+    : art === 'x' ? `<path d="M${x - 5} 27l10 10M${x + 5} 27l-10 10" stroke="${dunkel}" stroke-width="2.6" stroke-linecap="round"/>`
+    : art === 'stern' ? `<path d="M${x} 23.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8-5.2-3-5.2 3 1.2-5.8-4.4-4 5.9-.7z" fill="#ffb703"/>`
+    : `<circle cx="${x}" cy="32" r="${art === 'gross' ? 8.6 : 7}" fill="#fff"/><circle cx="${x + px}" cy="${32 + py}" r="${art === 'gross' ? 2.3 : 3.4}" fill="#1c1410"/>`;
+  return `<svg viewBox="0 0 64 64" role="img" aria-label="Eule">` +
+    `<ellipse cx="10" cy="48" rx="5.5" ry="11" fill="#9a6532" transform="rotate(${grad} 13 39)"/><ellipse cx="54" cy="48" rx="5.5" ry="11" fill="#9a6532" transform="rotate(${-grad} 51 39)"/>` +
+    `<path d="M12 21L14 5l13 9zM52 21L50 5 37 14z" fill="#9a6532"/><ellipse cx="32" cy="38" rx="23" ry="24" fill="#c98a4b"/><ellipse cx="32" cy="52" rx="12" ry="9" fill="#f3dcb8"/>` +
+    `<circle cx="22" cy="32" r="11" fill="#f3dcb8"/><circle cx="42" cy="32" r="11" fill="#f3dcb8"/>${auge(22, m.a[0])}${auge(42, m.a[1])}` +
+    (m.b === 'traurig' ? `<path d="M14 23l12-4M50 23l-12-4" stroke="${dunkel}" stroke-width="2.2" stroke-linecap="round"/>` : m.b === 'schief' ? `<path d="M36 20l12-4M15 21h11" stroke="${dunkel}" stroke-width="2.2" stroke-linecap="round"/>` : '') +
+    (m.s ? `<path d="M32 36l5.5 4.5h-11z" fill="#f2a03d"/><path d="M27.5 42.5h9q-4.5 8-9 0z" fill="#b5551f"/>` : `<path d="M32 37l4.5 4-4.5 5.5-4.5-5.5z" fill="#f2a03d"/>`) +
+    (m.t ? `<path d="M51 39q3.5 5.5 0 7.5q-3.5-2 0-7.5z" fill="#7cc4ff"/>` : '') + `</svg>`;
+}
+let stimmung = 'normal', mimikUhr = 0;
+const kopfHtml = () => `<span id="kopf" class="kopf ${stimmung}">${eule(stimmung)}</span>`;
+function mimik(st, dauer) {
+  stimmung = st; clearTimeout(mimikUhr);
+  const k = $('kopf');
+  if (k) { k.className = 'kopf'; void k.offsetWidth; k.className = 'kopf ' + st; k.innerHTML = eule(st); }
+  if (dauer) mimikUhr = setTimeout(() => mimik('normal'), dauer);
+}
+const wuerfle = l => l[Math.floor(Math.random() * l.length)];
+// Leben als Herzen; das gerade verlorene Herz blinkt einmal
+function herzen() {
+  const n = Math.max(0, S.leben), verloren = S.lebenAlt !== undefined && n < S.lebenAlt; S.lebenAlt = n;
+  return `<span class="leben" role="img" aria-label="${n} von ${LEBEN} Leben">${Array.from({length: LEBEN}, (_, i) => `<i class="${i < n ? '' : 'aus'}${verloren && i === n ? ' neu' : ''}">♥</i>`).join('')}</span>`;
+}
+function levelHtml() { const neu = S.levelNeu; S.levelNeu = false; return `<span class="level${neu ? ' neu' : ''}">Level ${S.level}</span>`; }
 
 // ---- Spielstand
 let S = null, uhr = 0, pause = 0;
 function start() {
   if (E.modus === 'spiel') return spielStart();
+  if (E.modus === 'santa') return santaStart();
   stapel = [];
-  S = {nr: 0, richtig: 0, punkte: 0, leben: LEBEN, frist: startzeit() || 0, fehler: [], serie: 0, besteSerie: 0};
+  S = {nr: 0, richtig: 0, punkte: 0, leben: LEBEN, frist: startzeit() || 0, fehler: [], serie: 0, besteSerie: 0, level: zeitmodus() ? 1 : 0};
   $('karte').innerHTML =
-    `<div class="leiste"><span id="links"></span><span id="rechts"></span></div>` +
+    `<div class="leiste"><span id="links"></span><span id="mitte"></span><span id="rechts"></span></div>` +
     (zeitmodus() ? '<div id="zeit"><div></div></div>' : '') +
     `<div id="anzeige"></div><div id="meldung"></div>` +
     `<div id="tasten">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-t="${n}">${n}</button>`).join('')}<button class="weg" data-t="weg" aria-label="löschen">⌫</button><button data-t="0">0</button><button class="ok" data-t="ok">OK</button></div>`;
@@ -196,7 +264,7 @@ function start() {
 }
 
 function frage() {
-  S.nr++; S.a = naechste(); S.eingabe = ''; S.versuch = 1; S.offen = true;
+  S.nr++; S.a = naechste(); S.eingabe = ''; S.versuch = 1; S.offen = true; clearTimeout(mimikUhr); stimmung = 'normal';
   $('meldung').textContent = ''; $('meldung').className = '';
   zeige();
   if (zeitmodus()) {
@@ -216,9 +284,10 @@ function frage() {
 function zeige(klasse) {
   const [x, op, y, e] = S.a;
   $('anzeige').className = klasse || '';
-  $('anzeige').innerHTML = `<span>${x} ${op} ${y} =</span><span class="eingabe">${klasse === 'schlecht' && !S.offen ? e : S.eingabe}</span>`;
+  $('anzeige').innerHTML = `<span class="rechnung"><span>${x} ${op} ${y} =</span><span class="eingabe">${klasse === 'schlecht' && !S.offen ? e : S.eingabe}</span></span>${kopfHtml()}`;
   $('stand').textContent = zeitmodus() ? `Aufgabe ${S.nr}` : `Aufgabe ${S.nr} von ${anzahl()}`;
-  $('links').innerHTML = zeitmodus() ? `<span class="leben" aria-label="${S.leben} Leben">${'●'.repeat(S.leben)}${'○'.repeat(LEBEN - S.leben)}</span>` : `${S.richtig} richtig`;
+  $('links').innerHTML = zeitmodus() ? herzen() : `${S.richtig} richtig`;
+  $('mitte').innerHTML = zeitmodus() ? levelHtml() : '';
   $('rechts').textContent = zeitmodus() ? `${S.punkte} Punkte` : '';
 }
 
@@ -239,14 +308,17 @@ function pruefe() {
       const rest = Math.max(0, S.ende - performance.now()) / (S.frist * 1000);
       S.punkte += 10 + Math.round(10 * rest);
       S.frist = Math.max(MIN, S.frist * .92);          // richtig: die nächste Aufgabe hat weniger Zeit
+      if (1 + Math.floor(S.richtig / 5) > S.level) { S.level++; S.levelNeu = true; }      // alle fünf richtigen Antworten ein Level
     }
+    const aufstieg = S.levelNeu;
     zeige('gut'); tonGut();
-    $('meldung').textContent = ['Richtig!', 'Stimmt!', 'Genau!', 'Super!'][Math.floor(Math.random() * 4)]; $('meldung').className = 'gut';
+    if (aufstieg) mimik('jubel', 1000);
+    $('meldung').textContent = aufstieg ? `Level ${S.level} erreicht!` : wuerfle(['Richtig!', 'Stimmt!', 'Genau!', 'Super!']); $('meldung').className = 'gut';
     pause = setTimeout(weiter, 550);
   } else if (!zeitmodus() && S.versuch < VERSUCHE) {          // ohne Zeit: bis zu drei Versuche, dann die Lösung
     if (S.versuch === 1) { S.serie = 0; S.fehler.push(S.a); }
     S.versuch++; S.eingabe = '';
-    zeige('schlecht'); tonSchlecht();
+    zeige('schlecht'); tonSchlecht(); mimik('gruebel');
     $('meldung').textContent = `Noch nicht. Versuch ${S.versuch} von ${VERSUCHE}`; $('meldung').className = 'schlecht';
   } else falsch('Falsch');
 }
@@ -256,6 +328,7 @@ function falsch(grund) {
   if (zeitmodus() || S.versuch === 1) S.fehler.push(S.a);
   if (zeitmodus()) { S.leben--; S.frist = Math.min(startzeit(), S.frist * 1.15); }
   zeige('schlecht'); tonSchlecht();
+  if (grund.startsWith('Zeit')) mimik('schreck', 1600);
   $('meldung').textContent = `${grund} – richtig ist ${S.a[3]}`; $('meldung').className = 'schlecht';
   pause = setTimeout(weiter, 1600);
 }
@@ -271,7 +344,7 @@ const bahnX = b => G.W / G.BAHNEN * (b + .5);
 function spielStart() {
   stapel = [];
   S = {spiel: true, nr: 0, richtig: 0, punkte: 0, leben: LEBEN, fehler: [], serie: 0, besteSerie: 0, level: 1, treffer: 0};
-  $('karte').innerHTML = `<div class="leiste"><span id="links"></span><span id="rechts"></span></div><div id="anzeige" class="schmal"></div>` +
+  $('karte').innerHTML = `<div class="leiste"><span id="links"></span><span id="mitte"></span><span id="rechts"></span></div><div id="anzeige" class="schmal"></div>` +
     `<canvas id="feld" aria-label="Spielfeld"></canvas><div id="meldung"></div>` +
     `<div id="steuer"><button data-s="l" aria-label="nach links">◀</button><button class="ok" data-s="f">Feuer</button><button data-s="r" aria-label="nach rechts">▶</button></div>`;
   const c = $('feld'), dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -298,13 +371,14 @@ function welle() {
   for (let k = e + 3; falsch.size < G.BAHNEN - 1; k++) falsch.add(k);
   const werte = [e, ...falsch].sort(() => Math.random() - .5);
   G.steine = werte.map((wert, b) => ({bahn: b, wert, y: -26 - Math.random() * 34, dreh: Math.random() * 6}));
-  $('anzeige').innerHTML = `<span>${x} ${op} ${y} = ?</span>`;
+  $('anzeige').innerHTML = `<span class="rechnung"><span>${x} ${op} ${y} = ?</span></span>${kopfHtml()}`;
   $('meldung').textContent = ''; $('meldung').className = '';
   spielLeiste();
 }
 function spielLeiste() {
-  $('stand').textContent = `Level ${S.level}`;
-  $('links').innerHTML = `<span class="leben" aria-label="${S.leben} Leben">${'●'.repeat(Math.max(0, S.leben))}${'○'.repeat(LEBEN - Math.max(0, S.leben))}</span>`;
+  $('stand').textContent = `Aufgabe ${S.nr}`;
+  $('links').innerHTML = herzen();
+  $('mitte').innerHTML = levelHtml();
   $('rechts').textContent = `${S.punkte} Punkte`;
 }
 function spielFehler(text) {
@@ -312,7 +386,7 @@ function spielFehler(text) {
   if (!G.fehlWelle) { G.fehlWelle = true; S.fehler.push(S.a); }
   tonSchlecht(); $('meldung').textContent = text; $('meldung').className = 'schlecht';
   spielLeiste();
-  if (S.leben <= 0) { G.aus = true; G.steine = []; pause = setTimeout(auswertung, 1300); return true; }
+  if (S.leben <= 0) { G.aus = true; G.steine = []; G.pakete = []; pause = setTimeout(auswertung, 1300); return true; }
   return false;
 }
 function spielTreffer(st) {
@@ -322,7 +396,7 @@ function spielTreffer(st) {
   if (!G.fehlWelle) { S.richtig++; S.serie++; S.besteSerie = Math.max(S.besteSerie, S.serie); }
   S.treffer++; S.punkte += 10 * S.level + Math.round(10 * (1 - Math.max(0, st.y) / G.H));
   tonGut(); G.steine = []; G.ruhe = performance.now() + 450;
-  if (S.treffer % 6 === 0) { S.level++; G.banner = `Level ${S.level}`; G.bannerBis = performance.now() + 1100; G.ruhe = G.bannerBis; }
+  if (S.treffer % 6 === 0) { S.level++; S.levelNeu = true; mimik('jubel', 1300); G.banner = `Level ${S.level}`; G.bannerBis = performance.now() + 1100; G.ruhe = G.bannerBis; }
   spielLeiste();
   pause = setTimeout(welle, G.ruhe - performance.now());
 }
@@ -374,6 +448,165 @@ function spielTick(t) {
   requestAnimationFrame(spielTick);
 }
 
+// ---- Weihnachts-Spiel: die Aufgabe steht oben, vier Geschenke mit Antworten fliegen heran, der Schlitten sammelt das richtige ein
+const ZEILEN = 4, zeileY = z => 62 + z * 76, SANTA_X = 64, FANG_X = 150;
+const WELT = [['Winterwald', '#0b1a3c', '#27508a'], ['Dorf', '#15113a', '#46307a'], ['Polarlicht', '#041c26', '#0e4d4f'], ['Morgenrot', '#3b2456', '#ea8f6c']];
+const welt = () => WELT[(S.level - 1) % WELT.length];
+function santaStart() {
+  stapel = [];
+  S = {spiel: true, santa: true, nr: 0, richtig: 0, punkte: 0, leben: LEBEN, fehler: [], serie: 0, besteSerie: 0, level: 1, treffer: 0};
+  $('karte').innerHTML = `<div class="leiste"><span id="links"></span><span id="mitte"></span><span id="rechts"></span></div><div id="anzeige" class="schmal"></div>` +
+    `<canvas id="feld" aria-label="Spielfeld"></canvas><div id="meldung"></div>` +
+    `<div id="steuer" style="grid-template-columns:1fr 1fr"><button data-s="h" aria-label="nach oben">▲ hoch</button><button data-s="r" aria-label="nach unten">▼ runter</button></div>`;
+  const c = $('feld'), dpr = Math.min(3, window.devicePixelRatio || 1);
+  c.width = G.W * dpr; c.height = G.H * dpr; c.style.aspectRatio = `${G.W} / ${G.H}`;
+  G.c = c.getContext('2d'); G.c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  Object.assign(G, {zeile: 1, y: zeileY(1), pakete: [], funken: [], ruhe: 0, banner: WELT[0][0], bannerBis: performance.now() + 1300, zuletzt: 0, aus: false, weg: 0,
+    flocken: Array.from({length: 55}, () => [Math.random() * G.W, Math.random() * G.H, .8 + Math.random() * 2.2])});
+  c.onpointerdown = e => { const r = c.getBoundingClientRect(); zeile(Math.round(((e.clientY - r.top) / r.height * G.H - zeileY(0)) / 76)); };
+  $('steuer').onclick = e => { const t = e.target.closest('button'); if (t) zeile(G.zeile + (t.dataset.s === 'h' ? -1 : 1)); };
+  santaWelle();
+  requestAnimationFrame(santaTick);
+}
+function zeile(z) { if (S && S.santa) G.zeile = Math.max(0, Math.min(ZEILEN - 1, z)); }
+function santaWelle() {
+  if (!S || !S.santa) return;
+  S.nr++; S.a = naechste(); G.fehlWelle = false;
+  const [x, op, y, e] = S.a, falsch = new Set();
+  for (const k of [e + y, e - y, e + x, e - x, e + 1, e - 1, e + 2, e - 2, e + 10, e - 10].sort(() => Math.random() - .5)) if (k > 0 && k !== e && falsch.size < ZEILEN - 1) falsch.add(k);
+  for (let k = e + 3; falsch.size < ZEILEN - 1; k++) falsch.add(k);
+  const werte = [e, ...falsch].sort(() => Math.random() - .5);
+  G.pakete = werte.map((wert, z) => ({zeile: z, wert, x: G.W + 34 + Math.random() * 70}));
+  $('anzeige').innerHTML = `<span class="rechnung"><span>${x} ${op} ${y} = ?</span></span>${kopfHtml()}`;
+  $('meldung').textContent = ''; $('meldung').className = '';
+  spielLeiste();
+}
+function santaFang(p) {
+  p.weg = true;
+  const gut = p.wert === S.a[3];
+  for (let i = 0; i < 16; i++) G.funken.push({x: FANG_X - 12, y: zeileY(p.zeile), vx: (Math.random() - .5) * 190, vy: (Math.random() - .5) * 190, t: .55, gut});
+  if (!gut) { if (spielFehler('Falsches Geschenk eingesammelt')) G.pakete = []; return; }
+  if (!G.fehlWelle) { S.richtig++; S.serie++; S.besteSerie = Math.max(S.besteSerie, S.serie); }
+  S.treffer++; S.punkte += 10 * S.level + (G.fehlWelle ? 0 : 5);
+  tonGut(); if (musikAn) klang(31, .25, 'triangle', .05, .1);
+  G.pakete = []; G.ruhe = performance.now() + 450;
+  if (S.treffer % 6 === 0) { S.level++; S.levelNeu = true; mimik('jubel', 1300); G.banner = `Level ${S.level}: ${welt()[0]}`; G.bannerBis = performance.now() + 1300; G.ruhe = G.bannerBis; }
+  spielLeiste();
+  pause = setTimeout(santaWelle, G.ruhe - performance.now());
+}
+function santaTick(t) {
+  if (!S || !S.santa || !$('feld')) return;
+  const dt = Math.min(.05, (t - (G.zuletzt || t)) / 1000), c = G.c, ziel = S.a[3], W = G.W, H = G.H; G.zuletzt = t;
+  const tempo = Math.min(140, 50 + 10 * (S.level - 1));
+  G.weg += (26 + tempo * .5) * dt;
+  for (const f of G.flocken) { f[1] += f[2] * 22 * dt; f[0] -= (10 + f[2] * 9) * dt; if (f[1] > H) { f[1] = -3; f[0] = Math.random() * (W + 60); } if (f[0] < -3) f[0] = W + 3; }
+  G.y += (zeileY(G.zeile) - G.y) * Math.min(1, dt * 14);
+  if (!G.aus && t >= G.ruhe) {
+    for (const p of G.pakete) {
+      const vor = p.x; p.x -= tempo * dt;
+      if (vor > FANG_X && p.x <= FANG_X) {
+        if (p.zeile === G.zeile) { santaFang(p); break; }
+        if (p.wert === ziel) {                          // das richtige Geschenk ist vorbeigeflogen
+          G.pakete = []; G.ruhe = t + 1300;
+          if (!spielFehler(`Verpasst – richtig ist ${ziel}`)) pause = setTimeout(santaWelle, 1300);
+          break;
+        }
+      }
+    }
+    G.pakete = G.pakete.filter(p => !p.weg && p.x > -40);
+  }
+  for (const f of G.funken) { f.x += f.vx * dt; f.y += f.vy * dt; f.t -= dt; }
+  G.funken = G.funken.filter(f => f.t > 0);
+  // ---- Hintergrund: je Level eine andere Winterlandschaft
+  const w = welt(), art = (S.level - 1) % WELT.length;
+  const himmel = c.createLinearGradient(0, 0, 0, H); himmel.addColorStop(0, w[1]); himmel.addColorStop(1, w[2]);
+  c.fillStyle = himmel; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff';
+  for (let i = 0; i < 34; i++) { c.globalAlpha = (art === 3 ? .25 : .5) + .3 * Math.sin(t / 420 + i * 1.7); const g = 1 + i % 3 * .6; c.fillRect(i * 97 % W, i * 53 % 230, g, g); }
+  c.globalAlpha = 1;
+  if (art === 2) {                                       // Polarlicht: wehende Bänder
+    c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      c.strokeStyle = ['rgba(90,255,170,.20)', 'rgba(120,220,255,.16)', 'rgba(190,130,255,.16)'][k]; c.lineWidth = 22 - k * 4; c.beginPath();
+      for (let x = -10; x <= W + 10; x += 12) c.lineTo(x, 58 + k * 30 + Math.sin(x / 52 + t / 900 + k * 2) * 18 + Math.sin(x / 23 - t / 700) * 5);
+      c.stroke();
+    }
+  } else if (art === 3) {                                // Morgenrot: die Sonne geht auf
+    const sonne = c.createRadialGradient(W * .7, 352, 4, W * .7, 352, 150); sonne.addColorStop(0, 'rgba(255,236,170,.95)'); sonne.addColorStop(1, 'rgba(255,200,120,0)');
+    c.fillStyle = sonne; c.fillRect(0, 180, W, 220);
+  } else {                                               // Mond
+    c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(300, 48, 20, 0, 7); c.fill();
+    c.fillStyle = w[1]; c.beginPath(); c.arc(art ? 308 : 292, 43, 17, 0, 7); c.fill();
+  }
+  c.fillStyle = art === 3 ? 'rgba(255,240,235,.55)' : 'rgba(210,225,245,.35)'; c.beginPath(); c.moveTo(0, H);      // ferne Hügel
+  for (let x = 0; x <= W; x += 10) c.lineTo(x, 334 + Math.sin((x + G.weg * .3) / 62) * 14 + Math.sin((x + G.weg * .3) / 27) * 4);
+  c.lineTo(W, H); c.fill();
+  for (let i = 0; i < 6; i++) {                          // Bäume und Häuser ziehen vorbei
+    const x = ((i * 84 - G.weg * .6) % 504 + 504) % 504 - 60, y = 362;
+    if (art === 1 && i % 2 === 0) {
+      c.fillStyle = ['#5a3b34', '#4b4a66', '#6a4a3a'][i / 2 % 3]; c.fillRect(x - 22, y - 30, 44, 30);
+      c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(x - 28, y - 30); c.lineTo(x, y - 54); c.lineTo(x + 28, y - 30); c.fill();
+      c.fillStyle = '#ffd166'; c.fillRect(x - 14, y - 22, 10, 10); c.fillRect(x + 4, y - 22, 10, 10);
+      c.fillStyle = '#3a2620'; c.fillRect(x + 10, y - 58, 7, 14);
+    } else {
+      const h = 46 + i % 3 * 12;
+      c.fillStyle = '#5a3b22'; c.fillRect(x - 3, y - 10, 6, 10);
+      for (let k = 0; k < 3; k++) {
+        const b = 24 - k * 6, o = y - 8 - k * h / 3.4;
+        c.fillStyle = art === 3 ? '#1f7a55' : '#175c44'; c.beginPath(); c.moveTo(x - b, o); c.lineTo(x, o - h / 2.2); c.lineTo(x + b, o); c.fill();
+        c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(x - b * .45, o - h / 4.2); c.lineTo(x, o - h / 2.2); c.lineTo(x + b * .45, o - h / 4.2); c.fill();
+      }
+      if (art === 1 || art === 3) { c.fillStyle = '#ffd166'; c.beginPath(); c.arc(x, y - 8 - 2 * h / 3.4 - h / 2.2, 3.2, 0, 7); c.fill(); }
+    }
+  }
+  c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(0, H);                                                         // Schnee vorn
+  for (let x = 0; x <= W; x += 8) c.lineTo(x, 368 + Math.sin((x + G.weg) / 40) * 6);
+  c.lineTo(W, H); c.fill();
+  c.fillStyle = '#fff'; for (const f of G.flocken) { c.globalAlpha = .55 + f[2] * .15; c.beginPath(); c.arc(f[0], f[1], f[2], 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  // ---- Geschenke
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const p of G.pakete) {
+    const x = p.x, y = zeileY(p.zeile) + Math.sin(t / 300 + p.zeile * 1.3) * 3;
+    c.fillStyle = ['#c62828', '#1d7a50', '#1f5f8b', '#8e44ad'][p.zeile]; c.fillRect(x - 25, y - 20, 50, 40);
+    c.fillStyle = '#ffd166'; c.fillRect(x - 4, y - 20, 8, 40); c.fillRect(x - 25, y - 3, 50, 6);
+    c.beginPath(); c.arc(x - 7, y - 24, 6, 0, 7); c.arc(x + 7, y - 24, 6, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(x - 19, y - 13, 38, 26);
+    c.fillStyle = '#17212b'; c.font = '700 19px "Segoe UI", system-ui, Arial, sans-serif'; c.fillText(String(p.wert), x, y + 1);
+  }
+  for (const f of G.funken) { c.globalAlpha = Math.max(0, f.t * 2); c.fillStyle = f.gut ? '#ffe08a' : '#ff8a7e'; c.fillRect(f.x, f.y, 3, 3); }
+  c.globalAlpha = 1;
+  // ---- Schlitten mit Santa und Rentier
+  const x = SANTA_X, y = G.y + Math.sin(t / 260) * 2, rx = x + 54, lauf = Math.sin(t / 90) * 5;
+  c.lineCap = 'round'; c.strokeStyle = '#6b4a2b'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 30, y + 2); c.lineTo(rx - 8, y + 2); c.stroke();
+  c.strokeStyle = '#7a4a24'; c.lineWidth = 3; c.beginPath();                                                    // Rentier: Beine
+  c.moveTo(rx - 8, y + 8); c.lineTo(rx - 10 - lauf, y + 20); c.moveTo(rx - 4, y + 8); c.lineTo(rx - 2 + lauf, y + 20);
+  c.moveTo(rx + 6, y + 8); c.lineTo(rx + 4 + lauf, y + 20); c.moveTo(rx + 10, y + 8); c.lineTo(rx + 13 - lauf, y + 20); c.stroke();
+  c.fillStyle = '#8b5a2b'; c.beginPath(); c.ellipse(rx, y + 4, 14, 7.5, 0, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(rx + 8, y); c.lineTo(rx + 14, y - 8); c.lineTo(rx + 18, y - 2); c.fill();
+  c.beginPath(); c.arc(rx + 16, y - 7, 5.5, 0, 7); c.fill();
+  c.strokeStyle = '#5a3b22'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(rx + 14, y - 12); c.lineTo(rx + 11, y - 21); c.moveTo(rx + 12.5, y - 17); c.lineTo(rx + 8, y - 19);
+  c.moveTo(rx + 17, y - 12); c.lineTo(rx + 19, y - 21); c.moveTo(rx + 18, y - 17); c.lineTo(rx + 23, y - 19); c.stroke();
+  c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(rx + 21.5, y - 6, 2.6, 0, 7); c.fill();
+  c.fillStyle = '#17212b'; c.beginPath(); c.arc(rx + 17, y - 9, 1, 0, 7); c.fill();
+  c.strokeStyle = '#ffd166'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 32, y + 22); c.lineTo(x + 24, y + 22); c.quadraticCurveTo(x + 36, y + 22, x + 36, y + 10);      // Kufe
+  c.moveTo(x - 18, y + 16); c.lineTo(x - 18, y + 22); c.moveTo(x + 16, y + 16); c.lineTo(x + 16, y + 22); c.stroke();
+  c.fillStyle = '#7a5230'; c.beginPath(); c.arc(x - 17, y - 6, 11, 0, 7); c.fill();                              // Sack
+  c.fillStyle = '#c62828'; c.beginPath(); c.arc(x + 3, y - 3, 10, 0, 7); c.fill();                               // Santa
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(x + 5, y - 17, 6, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 6, y - 13, 5.5, 0, Math.PI); c.fill();
+  c.fillStyle = '#c62828'; c.beginPath(); c.moveTo(x - 1, y - 20); c.lineTo(x + 11, y - 20); c.lineTo(x - 9, y - 31); c.fill();
+  c.fillStyle = '#fff'; c.fillRect(x - 2, y - 22, 14, 3.5); c.beginPath(); c.arc(x - 9, y - 31, 3, 0, 7); c.fill();
+  c.fillStyle = '#b71c1c'; c.beginPath(); c.moveTo(x - 30, y - 8); c.lineTo(x - 30, y + 8); c.quadraticCurveTo(x - 30, y + 16, x - 20, y + 16); c.lineTo(x + 20, y + 16);
+  c.quadraticCurveTo(x + 32, y + 16, x + 32, y + 1); c.lineTo(x + 22, y + 1); c.lineTo(x + 18, y + 5); c.lineTo(x - 20, y + 5); c.lineTo(x - 23, y - 8); c.closePath(); c.fill();
+  c.strokeStyle = '#ffd166'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 27, y + 11); c.lineTo(x + 26, y + 11); c.stroke();
+  if (t < G.bannerBis) {
+    c.font = '700 30px "Segoe UI", system-ui, Arial, sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(16,32,44,.75)';
+    c.strokeText(G.banner, W / 2, H / 2 - 30); c.fillStyle = '#ffd166'; c.fillText(G.banner, W / 2, H / 2 - 30);
+  }
+  requestAnimationFrame(santaTick);
+}
+
 function auswertung() {
   cancelAnimationFrame(uhr);
   const wert = mitPunkten() ? S.punkte : S.richtig, alt = rekord(), neu = wert > alt;
@@ -384,7 +617,7 @@ function auswertung() {
   $('stand').textContent = 'Ergebnis';
   $('karte').innerHTML = `<h2>Dein Ergebnis</h2>` +
     `<p class="gross">${mitPunkten() ? `${S.punkte} Punkte` : `${S.richtig} von ${anzahl()}`}</p>` +
-    `<p>${mitPunkten() ? `${S.richtig} von ${S.nr} Aufgaben richtig · ` : ''}${S.spiel ? `Level ${S.level} · ` : ''}längste Serie: ${S.besteSerie}</p>` +
+    `<p>${mitPunkten() ? `${S.richtig} von ${S.nr} Aufgaben richtig · ` : ''}${S.level ? `Level ${S.level} · ` : ''}längste Serie: ${S.besteSerie}</p>` +
     `<p>${neu && wert ? '<span class="rekord">Neuer Highscore auf diesem Gerät!</span>' : alt ? `Highscore: ${alt}${einheit()}` : ''}</p>` +
     (wert ? `<div class="reihe" id="eintrag"><input type="text" id="name" maxlength="20" placeholder="Dein Name" value="${esc(name)}" autocomplete="off"><button class="knopf zweit" id="eintragen">In die Bestenliste</button></div>` : '') +
     `<div id="besten">${listeHtml()}</div>` +
@@ -410,10 +643,12 @@ function startseite() {
   $('stand').textContent = '';
   const chips = (gruppe, werte, aktiv) => Object.entries(werte).map(([k, t]) => `<button class="chip${aktiv(k) ? ' an' : ''}" data-g="${gruppe}" data-k="${k}">${t}</button>`).join('');
   const zeit = zeitmodus();
-  const regeln = E.modus === 'spiel'
+  const regeln = E.modus === 'santa'
+    ? `<p>Oben steht die Aufgabe. Vier Geschenke fliegen auf dich zu. Auf jedem steht eine Zahl.</p><p>Steuere den Schlitten hoch und runter. Sammle das Geschenk mit der richtigen Antwort ein. Mit jedem Level fliegen die Geschenke schneller und die Landschaft ändert sich.</p><p>Du hast ${LEBEN} Leben. Ein falsches Geschenk kostet ein Leben. Verpasst du das richtige Geschenk, kostet das auch ein Leben.</p><p class="klein">Tippe auf eine Reihe oder nimm die Pfeiltasten hoch und runter.</p>`
+    : E.modus === 'spiel'
     ? `<p>Oben steht die Aufgabe. Vier Antworten fallen herunter.</p><p>Steuere dein Raumschiff unter die richtige Antwort und schieße sie ab. Mit jedem Level fallen die Antworten schneller.</p><p>Du hast ${LEBEN} Leben. Ein falscher Treffer kostet ein Leben. Kommt die richtige Antwort unten an, kostet das auch ein Leben.</p><p class="klein">Tippe auf eine Bahn oder nimm die Pfeiltasten und die Leertaste.</p>`
     : zeit
-    ? `<p>Du rechnest gegen die Zeit. Zuerst hast du ${startzeit()} Sekunden je Aufgabe.</p><p>Jede richtige Antwort macht die Zeit kürzer. Schnelle Antworten geben mehr Punkte.</p><p>Du hast ${LEBEN} Leben. Ein Fehler oder abgelaufene Zeit kostet ein Leben.</p>`
+    ? `<p>Du rechnest gegen die Zeit. Zuerst hast du ${startzeit()} Sekunden je Aufgabe.</p><p>Jede richtige Antwort macht die Zeit kürzer. Schnelle Antworten geben mehr Punkte. Nach je 5 richtigen Antworten steigst du ein Level auf.</p><p>Du hast ${LEBEN} Leben. Ein Fehler oder abgelaufene Zeit kostet ein Leben.</p>`
     : `<p>Du rechnest ${anzahl()} Aufgaben. Für jede Aufgabe hast du ${VERSUCHE} Versuche.</p><p>Es zählt, was du beim ersten Versuch richtig hast.</p>`;
   const was = E.bereich === 'klein' ? reihenText() : BEREICH_TEXT[E.bereich];
   $('karte').innerHTML = (T.wahl
@@ -424,7 +659,7 @@ function startseite() {
       `<p class="klein">Modus</p><div class="chips">${chips('modus', MODUS, k => k === E.modus)}</div><hr>`
     : `<h2>${BEREICH[E.bereich]}: ${was}</h2><p class="klein">${ART[E.art]} · ${MODUS[E.modus]}</p>`) +
     regeln +
-    (E.modus === 'spiel' ? '' : `<p class="klein">Tippe das Ergebnis ein und drücke OK oder die Eingabetaste.</p>`) +
+    (istSpiel() ? '' : `<p class="klein">Tippe das Ergebnis ein und drücke OK oder die Eingabetaste.</p>`) +
     `<div class="reihe"><button class="knopf" id="los">Start</button>${rekord() ? `<span class="rekord">Highscore: ${rekord()}${einheit()}</span>` : ''}</div>` + listeHtml();
   $('los').onclick = start;
   $('karte').querySelectorAll('.chip').forEach(c => c.onclick = () => {
@@ -438,6 +673,10 @@ function startseite() {
 
 document.addEventListener('keydown', e => {
   if (!S || e.target.tagName === 'INPUT') return;
+  if (S.santa) {
+    if (e.key === 'ArrowUp' || e.key === 'w') zeile(G.zeile - 1); else if (e.key === 'ArrowDown' || e.key === 's') zeile(G.zeile + 1); else return;
+    e.preventDefault(); return;
+  }
   if (S.spiel) {
     if (e.key === 'ArrowLeft') bahn(G.bahn - 1); else if (e.key === 'ArrowRight') bahn(G.bahn + 1); else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') schiesse(); else return;
     e.preventDefault(); return;
